@@ -5,3 +5,9 @@ pillow==10.3.0
 opencv-python-headless
 plotly==5.22.0
 pandas==2.0.3
+fastapi
+uvicorn
+bcrypt
+PyJWT
+python-dotenv
+python-multipart

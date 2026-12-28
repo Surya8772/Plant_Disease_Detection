@@ -1,74 +1,104 @@
-# 🌿 KrishiRakshak - Plant Disease Detection System
+# 🌿 KrishiRakshak — Plant Disease Detection & Crop Health Analytics
 
-An AI-powered web application to detect plant leaf diseases using Deep Learning (CNN) and connect farmers with expert doctors.
+An AI-powered web application to detect potato and tomato leaf diseases using Deep Learning (MobileNetV2 CNN), view crop health analytics, and connect farmers with expert agronomists in 5 languages.
 
-🔗 **Live Demo:** (https://plant-disease-detection-krishirakshak.streamlit.app/)
+🔗 **Live Demo (Streamlit):** https://plant-disease-detection-krishirakshak.streamlit.app/  
 🔗 **GitHub:** https://github.com/Surya8772/Plant_Disease_Detection
 
 ![Plant Disease Detection](logo.jpeg)
 
-### 🚀 Features
+---
 
-- **Instant Disease Detection:** Upload a leaf image and get instant prediction with confidence score.
-- **CNN Model:** Trained on PlantVillage dataset with high accuracy (~95%+).
-- **39 Disease Classes:** Covers Tomato, Potato, Pepper, Apple, Corn, Grape & more.
-- **Treatment Suggestions:** Provides causes and remedies for detected diseases.
-- **Doctor Consultation:** Integrated doctor appointment system for farmers.
-- **User-Friendly UI:** Built with Streamlit for simple and fast experience.
+### 🚀 Key Features
+
+- **Instant Leaf Disease Detection:** Upload a potato or tomato leaf image (`.jpg`, `.png`, `.webp`, up to 10 MB) for MobileNetV2 inference with top-4 probability breakdown, cause, treatment, and prevention guidance.
+- **8 Disease & Health Classes:** `Potato___Early_blight`, `Potato___Late_blight`, `Potato___healthy`, `Tomato___Bacterial_spot`, `Tomato___Early_blight`, `Tomato___Late_blight`, `Tomato___Leaf_Mold`, and `Tomato___healthy`.
+- **Multi-Lingual Support (5 Languages):** Full UI, disease names, and severity labels in **English**, **Hindi (`हिन्दी`)**, **Kannada (`ಕನ್ನಡ`)**, **Marathi (`मराठी`)**, and **Punjabi (`ਪੰਜਾਬੀ`)**.
+- **Mindwood Glassmorphism UI:** Built with React, TypeScript, Tailwind CSS, Framer Motion (`motion/react`), `@react-bits` (`BlurText`, `CountUp`), and Recharts.
+- **Authentication & Google Sign-In:** `bcrypt` password hashing, JWT sessions, login rate limiting, and Google OAuth ID-token verification (`POST /api/auth/google`), plus a dedicated Admin Console.
+- **Doctor Consultation & Notifications:** Specialist directory ([doctors.py](doctors.py)), appointment scheduling with per-user isolation, one-shot Gmail SMTP alerts, and WhatsApp deep-links.
+
+---
 
 ### 🧠 Tech Stack
 
-- **Frontend:** Streamlit
-- **Backend / AI:** Python, TensorFlow, Keras, CNN
-- **Model:** `plant_model.h5`
-- **Libraries:** OpenCV, NumPy, PIL
+- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, Framer Motion (`motion/react`), `@react-bits`, Recharts, Lucide Icons
+- **Backend API:** FastAPI, Uvicorn, TensorFlow / Keras (`plant_model.h5`), `bcrypt`, PyJWT, `google-auth`, Pandas, Pillow
+- **Legacy UI:** Streamlit ([app.py](app.py))
+
+---
 
 ### 📂 Project Structure
+
+```text
 Plant_Disease_Detection/
-├── app.py              # Main Streamlit Application
-├── train.py            # Model Training Script
-├── cnn_train.py        # CNN Architecture
-├── doctors.py          # Doctor Consultation Module
-├── plant_model.h5      # Trained CNN Model (10MB)
-├── requirements.txt    # Dependencies
-├── logo.jpeg           # Project Logo
-├── download.py         # Dataset Download Script
-└── merge.py            # Dataset Merging Utility
+├── backend/
+│   ├── config.py           # Environment config (.env)
+│   ├── security.py         # bcrypt, JWT, rate limiter, CSV sanitization
+│   ├── model_service.py    # MobileNetV2 inference, validation, remedies
+│   ├── storage.py          # Thread-safe CSV storage & schema migration
+│   ├── main.py             # FastAPI endpoints
+│   └── tests/              # pytest unit & integration tests
+├── frontend/
+│   ├── src/
+│   │   ├── i18n/           # English, Hindi, Kannada, Marathi, Punjabi
+│   │   ├── components/     # Navbar, LanguageSwitcher, BlurText, CountUp
+│   │   ├── pages/          # Auth (Glassmorphism + Google), Overview, Detect, Doctors, Appointments, Admin
+│   │   └── lib/api.ts      # Typed FastAPI client
+│   └── .env.example        # VITE_GOOGLE_CLIENT_ID template
+├── app.py                  # Legacy Streamlit app (for Streamlit Cloud)
+├── doctors.py              # Agronomist specialist catalog
+├── cnn_train.py            # MobileNetV2 transfer-learning script
+├── plant_model.h5          # Trained CNN model
+├── requirements.txt        # Python dependencies
+└── .env.example            # Backend environment template
+```
 
+---
 
-### 🛠️ Installation & Setup
+### 🛠️ Local Setup & Running
 
-1. **Clone the repository**
-```bash
-git clone https://github.com/Surya8772/Plant_Disease_Detection.git
-cd Plant_Disease_Detection
+1. **Clone & activate Python environment**
+   ```powershell
+   git clone https://github.com/Surya8772/Plant_Disease_Detection.git
+   cd Plant_Disease_Detection
+   python -m venv venv
+   venv\Scripts\activate
+   pip install -r requirements.txt
+   ```
 
-2. **Create Virtual Environment**
-python -m venv venv
-venv\Scripts\activate  # For Windows
+2. **Configure environment variables**
+   - Copy `.env.example` to `.env` and set `ADMIN_EMAIL`, `ADMIN_PASSWORD` (or `ADMIN_PASSWORD_BCRYPT`), `JWT_SECRET`, and optionally `GOOGLE_CLIENT_ID`, `SENDER_EMAIL`, `SENDER_APP_PASSWORD`.
+   - For Google Sign-In in the React app, create `frontend/.env` from `frontend/.env.example` and set `VITE_GOOGLE_CLIENT_ID`.
 
-3. **Install dependencies**
-pip install -r requirements.txt
+3. **Start the FastAPI backend (Terminal 1)**
+   ```powershell
+   venv\Scripts\uvicorn.exe backend.main:app --reload --port 8000
+   ```
 
-4. **Run the app**
-streamlit run app.py
+4. **Start the React frontend (Terminal 2)**
+   ```powershell
+   cd frontend
+   npm install
+   npm run dev
+   ```
+   Open `http://localhost:5173`.
 
-📸 How It Works
-1. Upload an image of a plant leaf.
-2. Model preprocesses and predicts the disease.
-3. Displays disease name, confidence, and treatment.
-4. Option to book an appointment with an agriculture doctor.
+5. **Run tests & production build**
+   ```powershell
+   venv\Scripts\python.exe -m pytest backend/tests -v
+   cd frontend && npm run build
+   ```
 
-📊 Model Details
-Dataset: PlantVillage (54,000+ images)
-Model: Convolutional Neural Network(CNN)
-Input Size: 128x128
-Accuracy: ∼95% on validation set
+---
 
-👨‍💻 Author: Surya Prakash Rana
-GitHub: @Surya8772
+### 🚀 Deployment
 
-📜 License
-This project is for educational purpose.
+- **Streamlit Cloud (Legacy UI):** Points to `app.py` at `https://plant-disease-detection-krishirakshak.streamlit.app/`. Add `ADMIN_PASS_HASH`, `SENDER_EMAIL`, and `SENDER_APP_PASSWORD` in Streamlit Cloud **App Settings → Secrets**.
+- **Full-Stack (React + FastAPI):**
+  - **Backend (`backend/main.py`):** Deploy on Render, Railway, or Fly.io with start command `uvicorn backend.main:app --host 0.0.0.0 --port $PORT` and set `.env` variables (`CORS_ORIGINS`, `JWT_SECRET`, `ADMIN_PASSWORD_BCRYPT`, `GOOGLE_CLIENT_ID`, SMTP credentials).
+  - **Frontend (`frontend/`):** Deploy on Vercel or Netlify (`npm run build`, output `dist/`), setting `VITE_GOOGLE_CLIENT_ID` and proxying/pointing `/api` to your backend URL.
 
-Made with ❤️ for Indian Farmers - Jai Jawan, Jai Kisan!
+---
+
+Made with ❤️ for Indian Farmers — Jai Jawan, Jai Kisan!

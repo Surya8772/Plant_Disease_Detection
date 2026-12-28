@@ -17,10 +17,10 @@ st.set_page_config(page_title="KrishiRakshak - Plant Doctor AI", page_icon="🌿
 if os.path.exists("logo.jpeg"):
     st.sidebar.image("logo.jpeg")
 
-SENDER_EMAIL = "suryaprakashrana302@gmail.com"
-SENDER_APP_PASSWORD = "qdfo hezx jang fkmb"
-ADMIN_EMAIL = "admin@krishirakshak.com"
-ADMIN_PASS_HASH = hashlib.sha256("admin123".encode()).hexdigest()
+SENDER_EMAIL = os.getenv("SENDER_EMAIL", "")
+SENDER_APP_PASSWORD = os.getenv("SENDER_APP_PASSWORD", "")
+ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "admin@krishirakshak.com")
+ADMIN_PASS_HASH = os.getenv("ADMIN_PASS_HASH", "")
 
 DOCTORS = [
     {"name": "Dr. R. K. Sharma", "degree": "Ph.D. Plant Pathology", "specialization": "Potato & Tomato Diseases", "experience": "15 Years", "hospital": "ICAR - IIHR, Hessarghatta", "location": "Bangalore", "contact": "+91 7061060726", "whatsapp": "917061060726", "email": "suryaprakashrana302@gmail.com", "fee": "₹500"},
@@ -66,7 +66,7 @@ def load_model():
     model = tf.keras.models.load_model("plant_model.h5", compile=False)
     return model
 
-CLASS_NAMES = ['Potato___Early_blight', 'Potato___healthy', 'Potato___Late_blight', 'Tomato___Bacterial_spot', 'Tomato___Early_blight', 'Tomato___healthy', 'Tomato___Late_blight', 'Tomato___Leaf_Mold']
+CLASS_NAMES = ['Potato___Early_blight', 'Potato___Late_blight', 'Potato___healthy', 'Tomato___Bacterial_spot', 'Tomato___Early_blight', 'Tomato___Late_blight', 'Tomato___Leaf_Mold', 'Tomato___healthy']
 
 if "logged_in" not in st.session_state:
     st.session_state.logged_in = False

@@ -1,8 +1,12 @@
 __pycache__/
 *.pyc
+.env
 users.csv
 appointments.csv
+scans.csv
 venv/
 dataset/
 model/
 *.h5
+frontend/node_modules/
+frontend/dist/

@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+:root {
+  /* Mindwood ("forest quiet") + gemini-frontend-design tokens */
+  --bg-page: #EEF0E4;
+  --bg-surface: #F7F8F2;
+  --bg-surface-muted: #E4E8D7;
+  --ink-primary: #28311F;
+  --ink-secondary: #4C5840;
+  --ink-muted: #5E6B51;
+  --accent-moss: #2C3A22;
+  --accent-moss-hover: #212C19;
+  --accent-botanical: #A9D18E;
+  --accent-botanical-soft: rgba(169, 209, 142, 0.24);
+  --border-subtle: rgba(40, 49, 31, 0.12);
+  --glass-bg: rgba(247, 248, 242, 0.76);
+  --glass-border: rgba(255, 255, 255, 0.65);
+
+  /* Semantic status colors (used strictly for plant health & alerts) */
+  --status-healthy: #2E6F40;
+  --status-healthy-bg: rgba(46, 111, 64, 0.12);
+  --status-moderate: #9A6700;
+  --status-moderate-bg: rgba(154, 103, 0, 0.12);
+  --status-high: #A63429;
+  --status-high-bg: rgba(166, 52, 41, 0.12);
+
+  /* Typography: max 2 font families, 3 body sizes */
+  --font-display: "Brygada 1918", Georgia, serif;
+  --font-sans: "Poppins", system-ui, -apple-system, sans-serif;
+  --text-heading: 1.25rem;
+  --text-body: 0.9375rem;
+  --text-sm: 0.8125rem;
+
+  /* emil-design-eng motion tokens */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 160ms;
+  --duration-base: 260ms;
+  --duration-card: 420ms;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-page);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    margin: 0;
+  }
+
+  h1,
+  h2,
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.mindwood-canvas {
+  background-color: var(--bg-page);
+  background-image:
+    radial-gradient(ellipse 55% 45% at 12% 18%, rgba(169, 209, 142, 0.28), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 88% 22%, rgba(169, 209, 142, 0.22), transparent 70%),
+    radial-gradient(ellipse 70% 40% at 50% 100%, rgba(44, 58, 34, 0.06), transparent 65%);
+}
+
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 12px 32px -12px rgba(40, 49, 31, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  transition: transform var(--duration-base) var(--ease-out), background-color var(--duration-base) var(--ease-out);
+}
+
+.auth-glass-card {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.52) 0%,
+    rgba(247, 248, 242, 0.34) 55%,
+    rgba(169, 209, 142, 0.18) 100%
+  );
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow:
+    0 28px 64px -18px rgba(40, 49, 31, 0.24),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
+    inset 0 -1px 1px rgba(40, 49, 31, 0.06);
+}
+
+.glass-input {
+  background: rgba(255, 255, 255, 0.44);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow: inset 0 1px 2px rgba(40, 49, 31, 0.06);
+}
+
+.glass-input:-webkit-autofill,
+.glass-input:-webkit-autofill:hover,
+.glass-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--ink-primary);
+  -webkit-box-shadow: 0 0 0 1000px rgba(244, 247, 236, 0.65) inset;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+.moss-pill {
+  background-color: var(--accent-moss);
+  color: #F7F8F2;
+  transition: transform var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
+}
+
+.moss-pill:hover {
+  background-color: var(--accent-moss-hover);
+}
+
+@media (hover: hover) {
+  .glass-card-interactive:hover {
+    transform: translateY(-4px);
+    background: rgba(255, 255, 255, 0.84);
+  }
+
+  .moss-pill:hover {
+    transform: translateY(-1px);
+  }
+
+  .moss-pill:hover .pill-arrow {
+    transform: translate(2px, -2px);
+  }
+}
+
+.pill-arrow {
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card-stagger {
+  animation: cardEnter var(--duration-card) var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
