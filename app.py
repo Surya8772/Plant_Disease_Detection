@@ -460,91 +460,130 @@ def inject_mindwood_css() -> None:
         }
 
         [data-testid="stSidebar"] {
-          background: rgba(247, 248, 242, 0.78) !important;
+          background: rgba(247, 248, 242, 0.88) !important;
           backdrop-filter: blur(18px) !important;
-          border-right: 1px solid rgba(255, 255, 255, 0.75) !important;
+          border-right: 1px solid rgba(40, 49, 31, 0.12) !important;
         }
 
         #MainMenu, footer { visibility: hidden; }
 
-        h1, h2, .mw-display {
+        h1, h2, h3, h4, .mw-display {
           font-family: 'Brygada 1918', Georgia, serif !important;
           color: #28311F !important;
-          letter-spacing: -0.025em;
+          letter-spacing: -0.02em;
         }
 
-        p, label, span, div {
-          color: #28311F;
-        }
-
-        /* Glassmorphic containers & forms */
-        [data-testid="stForm"],
-        [data-testid="stVerticalBlockBorderWrapper"] > div {
+        /* Glassmorphic forms & explicit cards (avoid styling generic column wrappers) */
+        [data-testid="stForm"] {
           background: linear-gradient(
             135deg,
-            rgba(255, 255, 255, 0.56) 0%,
-            rgba(247, 248, 242, 0.38) 55%,
-            rgba(169, 209, 142, 0.18) 100%
+            rgba(255, 255, 255, 0.72) 0%,
+            rgba(247, 248, 242, 0.58) 55%,
+            rgba(169, 209, 142, 0.22) 100%
           ) !important;
           backdrop-filter: blur(22px) saturate(160%) !important;
           -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
-          border: 1px solid rgba(255, 255, 255, 0.82) !important;
+          border: 1px solid rgba(255, 255, 255, 0.85) !important;
           border-radius: 24px !important;
+          padding: 1.4rem !important;
           box-shadow: 0 22px 50px -18px rgba(40, 49, 31, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
         }
 
         .mw-glass-card {
           background: linear-gradient(
             135deg,
-            rgba(255, 255, 255, 0.58) 0%,
-            rgba(247, 248, 242, 0.38) 60%,
-            rgba(169, 209, 142, 0.16) 100%
+            rgba(255, 255, 255, 0.72) 0%,
+            rgba(247, 248, 242, 0.55) 60%,
+            rgba(169, 209, 142, 0.20) 100%
           );
           backdrop-filter: blur(22px) saturate(160%);
           -webkit-backdrop-filter: blur(22px) saturate(160%);
-          border: 1px solid rgba(255, 255, 255, 0.82);
+          border: 1px solid rgba(255, 255, 255, 0.85);
           border-radius: 24px;
           padding: 1.4rem;
           box-shadow: 0 18px 44px -16px rgba(40, 49, 31, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-          min-height: 220px;
+          min-height: 210px;
         }
 
-        /* Glassy inputs */
-        input, textarea, [data-baseweb="select"] > div {
-          background: rgba(255, 255, 255, 0.52) !important;
-          color: #28311F !important;
-          border: 1px solid rgba(255, 255, 255, 0.85) !important;
+        /* Crisp light inputs (fix dark grey autofill/baseweb wrappers) */
+        [data-baseweb="input"],
+        [data-baseweb="base-input"],
+        [data-baseweb="select"] > div {
+          background-color: rgba(255, 255, 255, 0.82) !important;
+          border-color: rgba(40, 49, 31, 0.18) !important;
           border-radius: 12px !important;
+          color: #28311F !important;
         }
 
-        /* Moss pill primary buttons */
+        input, textarea {
+          background-color: transparent !important;
+          color: #28311F !important;
+        }
+
+        [data-testid="stFileUploaderDropzone"] {
+          background: rgba(255, 255, 255, 0.72) !important;
+          border: 1.5px dashed rgba(44, 58, 34, 0.35) !important;
+          border-radius: 18px !important;
+          color: #28311F !important;
+        }
+
+        /* Moss pill primary & form submit buttons */
         .stButton > button[kind="primary"],
         [data-testid="stFormSubmitButton"] > button {
           background-color: #2C3A22 !important;
           color: #F7F8F2 !important;
           border: none !important;
           border-radius: 9999px !important;
-          padding: 0.6rem 1.35rem !important;
+          padding: 0.6rem 1.25rem !important;
           font-weight: 500 !important;
-          transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease !important;
+          white-space: nowrap !important;
         }
 
-        .stButton > button[kind="primary"] *,
-        [data-testid="stFormSubmitButton"] > button * {
+        .stButton > button[kind="primary"] p,
+        .stButton > button[kind="primary"] span,
+        [data-testid="stFormSubmitButton"] > button p,
+        [data-testid="stFormSubmitButton"] > button span {
           color: #F7F8F2 !important;
         }
 
         .stButton > button[kind="primary"]:hover,
         [data-testid="stFormSubmitButton"] > button:hover {
           background-color: #212C19 !important;
-          transform: translateY(-1px);
         }
 
-        .stButton > button:not([kind="primary"]) {
-          background: rgba(255, 255, 255, 0.58) !important;
+        .stButton > button:not([kind="primary"]),
+        [data-testid="stLinkButton"] > a {
+          background: rgba(255, 255, 255, 0.76) !important;
           color: #28311F !important;
-          border: 1px solid rgba(40, 49, 31, 0.14) !important;
+          border: 1px solid rgba(40, 49, 31, 0.16) !important;
           border-radius: 9999px !important;
+          white-space: nowrap !important;
+        }
+
+        .mw-table-wrap {
+          background: rgba(255, 255, 255, 0.72);
+          border: 1px solid rgba(255, 255, 255, 0.85);
+          border-radius: 20px;
+          overflow-x: auto;
+          box-shadow: 0 14px 36px -16px rgba(40, 49, 31, 0.14);
+        }
+        .mw-table {
+          width: 100%;
+          border-collapse: collapse;
+          font-size: 0.88rem;
+          text-align: left;
+        }
+        .mw-table th {
+          background: rgba(228, 232, 215, 0.65);
+          color: #4C5840;
+          font-weight: 600;
+          padding: 0.75rem 1rem;
+          border-bottom: 1px solid rgba(40, 49, 31, 0.1);
+        }
+        .mw-table td {
+          padding: 0.7rem 1rem;
+          color: #28311F;
+          border-bottom: 1px solid rgba(40, 49, 31, 0.08);
         }
 
         .mw-badge {
@@ -683,13 +722,35 @@ _handle_google_oauth_callback()
 lang = st.session_state.lang
 tr = T[lang]
 
+def _render_glass_table(rows: list[dict]) -> None:
+    """Render a clean HTML table without pyarrow (prevents Streamlit Cloud pyarrow DLL errors)."""
+    if not rows:
+        return
+    cols = list(rows[0].keys())
+    headers = "".join(f"<th>{html.escape(str(c))}</th>" for c in cols)
+    body_rows = []
+    for row in rows:
+        cells = "".join(f"<td>{html.escape(str(row.get(c, '')))}</td>" for c in cols)
+        body_rows.append(f"<tr>{cells}</tr>")
+    table_html = (
+        f"<div class='mw-table-wrap'><table class='mw-table'>"
+        f"<thead><tr>{headers}</tr></thead>"
+        f"<tbody>{''.join(body_rows)}</tbody>"
+        f"</table></div>"
+    )
+    st.markdown(table_html, unsafe_allow_html=True)
+
+
 # --- AUTHENTICATION VIEW (MINDWOOD GLASSMORPHISM) ---
 if not st.session_state.logged_in:
-    _, center_col, _ = st.columns([1, 1.35, 1])
+    _, center_col, _ = st.columns([0.65, 1.9, 0.65])
     with center_col:
-        h_left, h_right = st.columns([2, 1.2])
+        h_left, h_right = st.columns([2.1, 1.3])
         with h_left:
-            st.markdown(f"<h1 style='margin-bottom:0;'>🌿 {html.escape(tr['brand'])}</h1>", unsafe_allow_html=True)
+            st.markdown(
+                f"<h1 style='margin-bottom:0; font-size:1.85rem; white-space:nowrap;'>🌿 {html.escape(tr['brand'])}</h1>",
+                unsafe_allow_html=True,
+            )
         with h_right:
             chosen_lang = st.selectbox(
                 tr["lang_label"],
@@ -787,9 +848,12 @@ if not st.session_state.logged_in:
 
 
 # --- TOP BAR (LOGGED IN) ---
-top_c1, top_c2, top_c3, top_c4 = st.columns([2.2, 4.2, 1.5, 1.1])
+top_c1, top_c2, top_c3, top_c4 = st.columns([1.9, 5.1, 1.6, 1.2])
 with top_c1:
-    st.markdown(f"<div class='mw-display' style='font-size:1.5rem;font-weight:600;'>🌿 {html.escape(tr['brand'])}</div>", unsafe_allow_html=True)
+    st.markdown(
+        f"<div class='mw-display' style='font-size:1.45rem;font-weight:600;white-space:nowrap;'>🌿 {html.escape(tr['brand'])}</div>",
+        unsafe_allow_html=True,
+    )
 
 with top_c2:
     if st.session_state.role == "admin":
@@ -1047,7 +1111,7 @@ elif page == "appointments":
     if not appointments:
         st.info(tr["no_appts"])
     else:
-        st.dataframe(pd.DataFrame(appointments), use_container_width=True, hide_index=True)
+        _render_glass_table(appointments)
 
 # --- ADMIN CONSOLE ---
 elif page == "admin" and st.session_state.role == "admin":
@@ -1083,4 +1147,4 @@ elif page == "admin" and st.session_state.role == "admin":
         st.plotly_chart(fig, use_container_width=True)
 
     st.subheader(tr["farmers"])
-    st.dataframe(pd.DataFrame(users), use_container_width=True, hide_index=True)
+    _render_glass_table(users)
