@@ -98,14 +98,66 @@ _cached_model: Any = None
 
 
 def get_model() -> Any:
-    """Lazily load and cache the Keras plant disease model."""
+    """Lazily load and cache the Keras plant disease model (with Keras 3 -> Keras 2 H5 compatibility)."""
     global _cached_model
     if _cached_model is None:
         with _model_lock:
             if _cached_model is None:
+                import json
+                import shutil
+                import tempfile
+                import h5py
                 import tensorflow as tf
 
-                _cached_model = tf.keras.models.load_model(str(config.MODEL_PATH), compile=False)
+                class _CompatInputLayer(tf.keras.layers.InputLayer):
+                    @classmethod
+                    def from_config(cls, layer_config):
+                        cfg = dict(layer_config)
+                        if "batch_shape" in cfg and "batch_input_shape" not in cfg:
+                            cfg["batch_input_shape"] = cfg.pop("batch_shape")
+                        cfg.pop("optional", None)
+                        return super().from_config(cfg)
+
+                custom_objects = {"InputLayer": _CompatInputLayer}
+                try:
+                    _cached_model = tf.keras.models.load_model(
+                        str(config.MODEL_PATH),
+                        custom_objects=custom_objects,
+                        compile=False,
+                    )
+                except (TypeError, ValueError):
+                    # Fallback: normalize Keras 3 model_config attributes in a temp H5 copy for TF 2.12
+                    def _normalize_obj(obj: Any) -> Any:
+                        if isinstance(obj, dict):
+                            if obj.get("class_name") == "DTypePolicy" and isinstance(obj.get("config"), dict):
+                                return obj["config"].get("name", "float32")
+                            out = {}
+                            for k, v in obj.items():
+                                if k == "batch_shape" and "batch_input_shape" not in obj:
+                                    out["batch_input_shape"] = v
+                                elif k in ("optional", "synchronized"):
+                                    continue
+                                else:
+                                    out[k] = _normalize_obj(v)
+                            return out
+                        if isinstance(obj, list):
+                            return [_normalize_obj(item) for item in obj]
+                        return obj
+
+                    with tempfile.NamedTemporaryFile(suffix=".h5", delete=False) as tmp:
+                        tmp_path = tmp.name
+                    shutil.copy2(str(config.MODEL_PATH), tmp_path)
+                    with h5py.File(tmp_path, "r+") as f:
+                        raw_cfg = f.attrs.get("model_config")
+                        if raw_cfg is not None:
+                            cfg_str = raw_cfg.decode("utf-8") if isinstance(raw_cfg, bytes) else str(raw_cfg)
+                            normalized = _normalize_obj(json.loads(cfg_str))
+                            f.attrs["model_config"] = json.dumps(normalized).encode("utf-8")
+                    _cached_model = tf.keras.models.load_model(
+                        tmp_path,
+                        custom_objects=custom_objects,
+                        compile=False,
+                    )
     return _cached_model
 
 
