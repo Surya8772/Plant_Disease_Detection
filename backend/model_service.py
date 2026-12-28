@@ -97,42 +97,15 @@ _model_lock = threading.Lock()
 _cached_model: Any = None
 
 
-def _build_cnn_model(tf: Any) -> Any:
-    """Reconstruct the exact MobileNetV2 Sequential architecture from cnn_train.py for Keras 2 weight loading."""
-    base = tf.keras.applications.MobileNetV2(
-        input_shape=(128, 128, 3),
-        include_top=False,
-        weights=None,
-    )
-    return tf.keras.Sequential(
-        [
-            base,
-            tf.keras.layers.GlobalAveragePooling2D(name="global_average_pooling2d"),
-            tf.keras.layers.Dense(256, activation="relu", name="dense"),
-            tf.keras.layers.BatchNormalization(name="batch_normalization"),
-            tf.keras.layers.Dropout(0.5, name="dropout"),
-            tf.keras.layers.Dense(128, activation="relu", name="dense_1"),
-            tf.keras.layers.Dropout(0.3, name="dropout_1"),
-            tf.keras.layers.Dense(len(CLASS_NAMES), activation="softmax", name="dense_2"),
-        ]
-    )
-
-
 def get_model() -> Any:
-    """Lazily load and cache the Keras plant disease model (with Keras 3 -> Keras 2 fallback)."""
+    """Lazily load and cache the Keras 3 plant disease model."""
     global _cached_model
     if _cached_model is None:
         with _model_lock:
             if _cached_model is None:
                 import tensorflow as tf
 
-                try:
-                    _cached_model = tf.keras.models.load_model(str(config.MODEL_PATH), compile=False)
-                except (TypeError, ValueError, AttributeError):
-                    model = _build_cnn_model(tf)
-                    model.build((None, 128, 128, 3))
-                    model.load_weights(str(config.MODEL_PATH))
-                    _cached_model = model
+                _cached_model = tf.keras.models.load_model(str(config.MODEL_PATH), compile=False)
     return _cached_model
 
 
