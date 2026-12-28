@@ -528,8 +528,11 @@ def inject_mindwood_css() -> None:
         }
 
         /* Moss pill primary & form submit buttons */
-        .stButton > button[kind="primary"],
-        [data-testid="stFormSubmitButton"] > button {
+        div[data-testid="stFormSubmitButton"] button,
+        button[kind="primary"],
+        button[kind="primaryFormSubmit"],
+        button[kind="secondaryFormSubmit"] {
+          background: #2C3A22 !important;
           background-color: #2C3A22 !important;
           color: #F7F8F2 !important;
           border: none !important;
@@ -539,21 +542,24 @@ def inject_mindwood_css() -> None:
           white-space: nowrap !important;
         }
 
-        .stButton > button[kind="primary"] p,
-        .stButton > button[kind="primary"] span,
-        [data-testid="stFormSubmitButton"] > button p,
-        [data-testid="stFormSubmitButton"] > button span {
+        div[data-testid="stFormSubmitButton"] button *,
+        button[kind="primary"] *,
+        button[kind="primaryFormSubmit"] *,
+        button[kind="secondaryFormSubmit"] * {
           color: #F7F8F2 !important;
         }
 
-        .stButton > button[kind="primary"]:hover,
-        [data-testid="stFormSubmitButton"] > button:hover {
+        div[data-testid="stFormSubmitButton"] button:hover,
+        button[kind="primary"]:hover,
+        button[kind="primaryFormSubmit"]:hover,
+        button[kind="secondaryFormSubmit"]:hover {
+          background: #212C19 !important;
           background-color: #212C19 !important;
         }
 
-        .stButton > button:not([kind="primary"]),
+        div[data-testid="stButton"] > button[kind="secondary"],
         [data-testid="stLinkButton"] > a {
-          background: rgba(255, 255, 255, 0.76) !important;
+          background: rgba(255, 255, 255, 0.78) !important;
           color: #28311F !important;
           border: 1px solid rgba(40, 49, 31, 0.16) !important;
           border-radius: 9999px !important;
@@ -786,6 +792,7 @@ if not st.session_state.logged_in:
 
             submitted = st.form_submit_button(
                 tr["signup_btn"] if mode == "signup" else tr["login_btn"],
+                type="primary",
                 use_container_width=True,
             )
 
@@ -998,7 +1005,7 @@ elif page == "detect":
         uploaded = st.file_uploader(tr["upload_label"], type=["jpg", "jpeg", "png", "webp"])
         if uploaded is not None:
             raw_bytes = uploaded.getvalue()
-            st.image(raw_bytes, use_container_width=True)
+            st.image(raw_bytes, use_column_width=True)
             try:
                 result = predict_leaf(raw_bytes)
                 st.session_state.last_prediction = result
@@ -1069,7 +1076,7 @@ elif page == "doctors":
             farmer_loc = st.text_input(tr["location"])
             appt_date = st.date_input(tr["date"], min_value=date.today())
             appt_time = st.selectbox(tr["time_slot"], ["10:00 AM", "11:00 AM", "2:00 PM", "3:00 PM", "4:00 PM"])
-            submit_bk = st.form_submit_button(tr["confirm_booking"], use_container_width=True)
+            submit_bk = st.form_submit_button(tr["confirm_booking"], type="primary", use_container_width=True)
 
             if submit_bk:
                 if not farmer_phone.strip() or not farmer_loc.strip():
