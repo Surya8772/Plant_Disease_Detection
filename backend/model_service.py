@@ -97,67 +97,42 @@ _model_lock = threading.Lock()
 _cached_model: Any = None
 
 
+def _build_cnn_model(tf: Any) -> Any:
+    """Reconstruct the exact MobileNetV2 Sequential architecture from cnn_train.py for Keras 2 weight loading."""
+    base = tf.keras.applications.MobileNetV2(
+        input_shape=(128, 128, 3),
+        include_top=False,
+        weights=None,
+    )
+    return tf.keras.Sequential(
+        [
+            base,
+            tf.keras.layers.GlobalAveragePooling2D(name="global_average_pooling2d"),
+            tf.keras.layers.Dense(256, activation="relu", name="dense"),
+            tf.keras.layers.BatchNormalization(name="batch_normalization"),
+            tf.keras.layers.Dropout(0.5, name="dropout"),
+            tf.keras.layers.Dense(128, activation="relu", name="dense_1"),
+            tf.keras.layers.Dropout(0.3, name="dropout_1"),
+            tf.keras.layers.Dense(len(CLASS_NAMES), activation="softmax", name="dense_2"),
+        ]
+    )
+
+
 def get_model() -> Any:
-    """Lazily load and cache the Keras plant disease model (with Keras 3 -> Keras 2 H5 compatibility)."""
+    """Lazily load and cache the Keras plant disease model (with Keras 3 -> Keras 2 fallback)."""
     global _cached_model
     if _cached_model is None:
         with _model_lock:
             if _cached_model is None:
-                import json
-                import shutil
-                import tempfile
-                import h5py
                 import tensorflow as tf
 
-                class _CompatInputLayer(tf.keras.layers.InputLayer):
-                    @classmethod
-                    def from_config(cls, layer_config):
-                        cfg = dict(layer_config)
-                        if "batch_shape" in cfg and "batch_input_shape" not in cfg:
-                            cfg["batch_input_shape"] = cfg.pop("batch_shape")
-                        cfg.pop("optional", None)
-                        return super().from_config(cfg)
-
-                custom_objects = {"InputLayer": _CompatInputLayer}
                 try:
-                    _cached_model = tf.keras.models.load_model(
-                        str(config.MODEL_PATH),
-                        custom_objects=custom_objects,
-                        compile=False,
-                    )
-                except (TypeError, ValueError):
-                    # Fallback: normalize Keras 3 model_config attributes in a temp H5 copy for TF 2.12
-                    def _normalize_obj(obj: Any) -> Any:
-                        if isinstance(obj, dict):
-                            if obj.get("class_name") == "DTypePolicy" and isinstance(obj.get("config"), dict):
-                                return obj["config"].get("name", "float32")
-                            out = {}
-                            for k, v in obj.items():
-                                if k == "batch_shape" and "batch_input_shape" not in obj:
-                                    out["batch_input_shape"] = v
-                                elif k in ("optional", "synchronized"):
-                                    continue
-                                else:
-                                    out[k] = _normalize_obj(v)
-                            return out
-                        if isinstance(obj, list):
-                            return [_normalize_obj(item) for item in obj]
-                        return obj
-
-                    with tempfile.NamedTemporaryFile(suffix=".h5", delete=False) as tmp:
-                        tmp_path = tmp.name
-                    shutil.copy2(str(config.MODEL_PATH), tmp_path)
-                    with h5py.File(tmp_path, "r+") as f:
-                        raw_cfg = f.attrs.get("model_config")
-                        if raw_cfg is not None:
-                            cfg_str = raw_cfg.decode("utf-8") if isinstance(raw_cfg, bytes) else str(raw_cfg)
-                            normalized = _normalize_obj(json.loads(cfg_str))
-                            f.attrs["model_config"] = json.dumps(normalized).encode("utf-8")
-                    _cached_model = tf.keras.models.load_model(
-                        tmp_path,
-                        custom_objects=custom_objects,
-                        compile=False,
-                    )
+                    _cached_model = tf.keras.models.load_model(str(config.MODEL_PATH), compile=False)
+                except (TypeError, ValueError, AttributeError):
+                    model = _build_cnn_model(tf)
+                    model.build((None, 128, 128, 3))
+                    model.load_weights(str(config.MODEL_PATH))
+                    _cached_model = model
     return _cached_model
 
 
