@@ -23,8 +23,8 @@ An AI-powered web application to detect potato and tomato leaf diseases using De
 ### 🧠 Tech Stack
 
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, Framer Motion (`motion/react`), `@react-bits`, Recharts, Lucide Icons
-- **Backend API:** FastAPI, Uvicorn, TensorFlow / Keras (`plant_model.h5`), `bcrypt`, PyJWT, `google-auth`, Pandas, Pillow
-- **Legacy UI:** Streamlit ([app.py](app.py))
+- **Backend API & ML:** FastAPI, Uvicorn, TensorFlow (`>=2.16.1`), Keras (`>=3.0.0`, `plant_model.h5`), `bcrypt`, PyJWT, `google-auth`, Pandas, Pillow
+- **Streamlit Live App:** Streamlit ([app.py](app.py)) with Mindwood Glassmorphism UI, 5-language i18n, Google OAuth 2.0, and [.streamlit/config.toml](.streamlit/config.toml)
 
 ---
 
@@ -46,7 +46,9 @@ Plant_Disease_Detection/
 │   │   ├── pages/          # Auth (Glassmorphism + Google), Overview, Detect, Doctors, Appointments, Admin
 │   │   └── lib/api.ts      # Typed FastAPI client
 │   └── .env.example        # VITE_GOOGLE_CLIENT_ID template
-├── app.py                  # Legacy Streamlit app (for Streamlit Cloud)
+├── .streamlit/
+│   └── config.toml       # Mindwood light theme for Streamlit Cloud
+├── app.py                  # Streamlit Cloud app (Mindwood UI, 5 languages, Google OAuth)
 ├── doctors.py              # Agronomist specialist catalog
 ├── cnn_train.py            # MobileNetV2 transfer-learning script
 ├── plant_model.h5          # Trained CNN model
@@ -94,7 +96,10 @@ Plant_Disease_Detection/
 
 ### 🚀 Deployment
 
-- **Streamlit Cloud (Legacy UI):** Points to `app.py` at `https://plant-disease-detection-krishirakshak.streamlit.app/`. Add `ADMIN_PASS_HASH`, `SENDER_EMAIL`, and `SENDER_APP_PASSWORD` in Streamlit Cloud **App Settings → Secrets**.
+- **Streamlit Cloud (Live App):** Points to `app.py` at `https://plant-disease-detection-krishirakshak.streamlit.app/`. In **App Settings → Secrets**, configure:
+  - `ADMIN_EMAIL` and `ADMIN_PASSWORD` (required for Admin login)
+  - `SENDER_EMAIL` and `SENDER_APP_PASSWORD` (optional, for doctor email alerts)
+  - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_REDIRECT_URI` (optional, for Google Sign-In)
 - **Full-Stack (React + FastAPI):**
   - **Backend (`backend/main.py`):** Deploy on Render, Railway, or Fly.io with start command `uvicorn backend.main:app --host 0.0.0.0 --port $PORT` and set `.env` variables (`CORS_ORIGINS`, `JWT_SECRET`, `ADMIN_PASSWORD_BCRYPT`, `GOOGLE_CLIENT_ID`, SMTP credentials).
   - **Frontend (`frontend/`):** Deploy on Vercel or Netlify (`npm run build`, output `dist/`), setting `VITE_GOOGLE_CLIENT_ID` and proxying/pointing `/api` to your backend URL.
